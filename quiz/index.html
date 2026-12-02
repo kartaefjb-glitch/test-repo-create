@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>口試練習測驗</title>
+<style>
+:root{--bg:#f7f6f2;--card:#fff;--fg:#222;--mut:#666;--acc:#c2410c;--ok:#15803d;--bad:#b91c1c;--bd:#ddd}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1b1d;--card:#26262a;--fg:#eee;--mut:#aaa;--acc:#fb923c;--ok:#4ade80;--bad:#f87171;--bd:#3a3a3f}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,"Noto Sans TC",sans-serif}
+main{max-width:720px;margin:auto;padding:16px}
+h1{font-size:1.3rem}nav button,select{margin:4px 4px 4px 0}
+button,select{font:inherit;padding:8px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--fg);cursor:pointer}
+button.on{border-color:var(--acc);color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin:12px 0}
+.opt{display:block;width:100%;text-align:left;margin:6px 0}
+.opt.ok{border-color:var(--ok);color:var(--ok)}.opt.bad{border-color:var(--bad);color:var(--bad)}
+.mut{color:var(--mut);font-size:.9rem}.exp{margin:10px 0;padding:10px;border-left:3px solid var(--acc)}
+</style></head><body><main>
+<h1>口試練習：松香—亞麻仁油生質黏結劑</h1>
+<nav><button id="m1" class="on">選擇題</button><button id="m2">口試問答卡</button>
+<select id="cat"></select><button id="rs">重新洗牌</button></nav>
+<div id="app"></div>
+</main>
+<script src="data.js"></script>
+<script>
+const $=s=>document.querySelector(s),app=$('#app');let mode=1,list=[],i=0,score=0,wrong=[];
+const shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const cats=['全部',...new Set(MCQ.map(q=>q.c))];$('#cat').innerHTML=cats.map(c=>`<option>${c}</option>`).join('');
+function start(){i=0;score=0;wrong=[];const c=$('#cat').value;
+ list=mode==1?shuf(MCQ.filter(q=>c=='全部'||q.c==c)):shuf(CARDS);$('#cat').style.display=mode==1?'':'none';render()}
+function next(){i++;render()}
+function render(){
+ if(i>=list.length){app.innerHTML=mode==1?`<div class="card"><h2>完成！${score} / ${list.length}</h2>${wrong.length?'<p>答錯的題目：</p><ul>'+wrong.map(q=>`<li>${q.q}<br><span class="mut">${q.o[q.a]}</span></li>`).join('')+'</ul>':'<p>全對！</p>'}<button onclick="start()">再來一次</button></div>`:`<div class="card"><h2>全部複習完畢</h2><button onclick="start()">再來一次</button></div>`;return}
+ const q=list[i];
+ if(mode==1){const ord=shuf(q.o.map((t,k)=>k));
+  app.innerHTML=`<div class="card"><div class="mut">${q.c}｜第 ${i+1} / ${list.length} 題｜得分 ${score}</div><p><b>${q.q}</b></p>${ord.map(k=>`<button class="opt" data-k="${k}">${q.o[k]}</button>`).join('')}<div id="ex"></div></div>`;
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(app.querySelector('.opt.ok'))return;const k=+b.dataset.k;
+   app.querySelector(`[data-k="${q.a}"]`).classList.add('ok');if(k==q.a)score++;else{b.classList.add('bad');wrong.push(q)}
+   $('#ex').innerHTML=`<div class="exp">${q.e}</div><button onclick="next()">下一題</button>`})}
+ else{app.innerHTML=`<div class="card"><div class="mut">第 ${i+1} / ${list.length} 張｜先自己口頭回答，再看要點</div><p><b>${q[0]}</b></p><div id="ex"><button id="show">看回答要點</button></div></div>`;
+  $('#show').onclick=()=>{$('#ex').innerHTML=`<div class="exp">${q[1]}</div><button onclick="next()">下一張</button>`}}}
+$('#m1').onclick=()=>{mode=1;$('#m1').className='on';$('#m2').className='';start()};
+$('#m2').onclick=()=>{mode=2;$('#m2').className='on';$('#m1').className='';start()};
+$('#cat').onchange=start;$('#rs').onclick=start;start();
+</script></body></html>
